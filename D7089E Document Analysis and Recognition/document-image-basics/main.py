@@ -3,6 +3,9 @@ import cv2
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
+from pathlib import Path
+Path("figures").mkdir(exist_ok=True)
+Path("results").mkdir(exist_ok=True)
 
 # %% image 1
 img_dir =  'images_A/'
