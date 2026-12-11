@@ -71,10 +71,6 @@ Or run it cell by cell: open `main.py` in VS Code and click **Run Cell** above e
 
 The input images come from the course material and are not included here. To run the code, put them in a folder `images_A/` next to the script, with the file names used in `main.py`.
 
-## Use of AI tools
-
-An AI assistant (Claude) helped with the coding and with documenting the results.
-
 ## References
 
 - N. Otsu, "A threshold selection method from gray-level histograms," *IEEE Trans. Systems, Man, and Cybernetics*, 9(1), 62–66, 1979.
