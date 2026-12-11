@@ -1,0 +1,6 @@
+# Python 3.9+ (tested with Python 3.9.6 in a virtual environment on macOS)
+opencv-python>=5.1
+numpy
+matplotlib
+# only needed to run the "# %%" cells interactively in VS Code
+ipykernel
