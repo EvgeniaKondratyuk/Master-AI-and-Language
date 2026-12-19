@@ -23,15 +23,16 @@ source('04-lab-utils.R')
 ```
 
 Finally, we will be using a data set from the `langaugeR` package, which we need to install. Remember that you only need to do it once.
+
 ```{r eval=FALSE}
 install.packages('languageR')
 ```
 
-
 # Bivariate data
-
-Let's start by generating some bivariate data. Our independent variable (`x`) consists of 30 random numbers between -10 and 10. To construct the dependent variable (`y`), we multiply each of these points by 0.5 and add 1.
+Let's start by generating some bivariate data.
+Our independent variable (`x`) consists of 30 random numbers between -10 and 10. To construct the dependent variable (`y`), we multiply each of these points by 0.5 and add 1.
 Finally, we add some normally distributed noise with the mean of 0 and standard deviation of 2.
+
 ```{r}
 d <- tibble(x = runif(30, -10, 10),
             y = 1 + 0.5 * x + rnorm(length(x), 0, 2))
@@ -43,19 +44,27 @@ ggplot(d, aes(x, y)) +
   geom_point()
 ```
 
-We can add a straight line to the plot using `geom_smooth` with the `lm` method. By default, `geom_smooth` will draw a confidence interval (more on this later in the course) around the line. We do not want it for now so we switch it off by setting `se` to `FALSE`.
+Add a straight line to the plot using `geom_smooth` with the `lm` method. By default, `geom_smooth` will draw a confidence interval (more on this later in the course) around the line. We do not want it for now so we switch it off by setting `se` to `FALSE`.
 ```{r}
 ggplot(d, aes(x, y)) + 
   geom_point() +
-  geom_smooth(method = 'lm', se = FALSE)
+  geom_smooth(method = 'lm', , se = FALSE)
 ```
 
-In order to actually fit a regression model, we need to use the `lm` function. The first argument is a *formula*, which specifies the dependent variable (`y`) and the independent variables (we only have one, `x`), separated with a tilde. The second argument is the data frame (or tibble) where the columns named in the formula can be found.
+In order to actually fit a regression model, we need to use the `lm` function. 
+The first argument is a *formula*, which specifies the dependent variable (`y`) and the independent variables (we only have one, `x`), separated with a tilde. The second argument is the data frame (or tibble) where the columns named in the formula can be found.
+
+The regression equation:
+ŷ = b₀ + b₁x
+ŷ = (predicted value) The value we want to predict
+x = (predictor) The value we already know and use to make our prediction
+b₀ = (intercept) Our starting point. The predicted value when x is zero
+b₁ = (slope) How much our prediction changes when x increases by one unit
 ```{r}
 m <- lm(y ~ x, d)
 ```
 
-To summarise, what we did above was fit a simple regression model with `y` as a dependent and `x` as an independent variable and assigned it to variable `m`. Let's now print the model summary:
+To summarize, what we did above was fit a simple regression model with `y` as a dependent and `x` as an independent variable and assigned it to variable `m`. Let's now print the model summary:
 ```{r}
 summary(m)
 ```
@@ -124,7 +133,7 @@ ggplot(readers, aes(ReadingScore, RT)) +
 
 This does not looks too bad but notice that there were a couple of kids with low reading proficiency who were nevertheless rather fast. This is potentially problematic (such values could have a disproportionately large influence on the slope of the regression line) but we won't worry about if for now.
 
-Let's fit a linear model and look at the coeffcients:
+Let's fit a linear model and look at the coefficients:
 ```{r}
 m_readers <- lm(RT ~ ReadingScore, readers)
 coefficients(m_readers)
@@ -137,7 +146,7 @@ Here is how we would interpret the coefficients:
 
 # Residuals
 
-Combing back to our simulated data, because it includes some random noise, the data points do not lie exactly on the regression line. The difference between the actual data point and its estimate (i.e. the corresponding value lying on the regression line) is called the residual. We can visualise the residuals with the `plot_resid` function:
+Combing back to our simulated data, because it includes some random noise, the data points do not lie exactly on the regression line. The difference between the actual data point and its estimate (i.e. the corresponding value lying on the regression line) is called the residual. We can visualize the residuals with the `plot_resid` function:
 ```{r}
 plot_resid(d$x, d$y)
 ```
@@ -149,7 +158,7 @@ We can also extract residuals directly from the model using the `residuals()` fu
 res <- residuals(m)
 ```
 
-Now we can also decypher the "Residuals" section of the model summary. R is simply giving us a little summary of how the residuals are distributed. For instance, we can calculate the median value and compare it to the value in the model summary:
+Now we can also decipher the "Residuals" section of the model summary. R is simply giving us a little summary of how the residuals are distributed. For instance, we can calculate the median value and compare it to the value in the model summary:
 ```{r}
 median(res)
 ```
@@ -161,6 +170,7 @@ Distribution of residuals plays an important role in the process of making sure 
 Obtain the other residual statistics from the model summary:
 ```{r}
 # Write your solution here.
+max(res)
 min(res)
 summary(res)
 ```
@@ -179,11 +189,12 @@ plot_resid(readers$ReadingScore, readers$RT)
 As a measure of how well this model describes the data, we can calculate the residual sum of squares -- we square the residuals (to get rid of the negative values) and sum them all up:
 ```{r}
 sum_sq <- sum(res^2)
+sum_sq
 ```
 
 This value tells how much much of variation in the data is left unexplained (or unaccounted for) in the model. In our case, we get a value of `r round(sum_sq, 3)`. Is this much? To be able to answer this question, we need some baseline to compare our model against. For this purpose, we can use an intercept-only model, that is a model where the estimated value of `y` does not depend on `x`. We can specify such a model using `1` as a symbol for the intercept in the formula:
 ```{r}
-m0 <- lm(y ~ 1, d)
+m0 <- lm(y ~ 1, d) # baseline model
 ```
 
 Notice that the model summary does not include the slope:
@@ -219,7 +230,8 @@ Finally, we can express `sum_sq` as a fraction of `sum_sq0`:
 sum_sq / sum_sq0
 ```
 
-This value tells us that our model has `r 100 * round(sum_sq / sum_sq0, 2)`% of the left-over variation compared to the intercept-only model. If we instead subtract this value from 1, we get the fraction of variation our model is able to explain (again, relative to the intercept-only model):
+This value tells us that our model has `r 100 * round(sum_sq / sum_sq0, 2)`% of the left-over variation compared to the intercept-only model.
+If we instead subtract this value from 1, we get the fraction of variation our model is able to explain (again, relative to the intercept-only model):
 ```{r}
 1 - sum_sq / sum_sq0
 ```
