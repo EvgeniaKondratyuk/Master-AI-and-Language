@@ -1,0 +1,162 @@
+---
+title: Problem set 2
+output: pdf_document
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, tidy = FALSE, size = 'footnotesize', fig.align = 'center', out.width = '0.7\\textwidth', cache = FALSE, message = FALSE)
+```
+
+Remember to load the `tidyverse` package before you start:
+```{r, message=FALSE}
+library('tidyverse')
+theme_set(theme_bw())
+```
+
+# Problem 1
+
+Here is the $f_0$/SPL model again (remember to set the working directory to the location of the Rmd file):
+```{r message=FALSE}
+voice <- read_csv('f0-spl.csv')
+m <- lm(spl ~ f0, voice)
+coefficients(m)
+```
+
+1. Calculate standard deviation of $f_0$.
+```{r}
+# Write your solution here.
+```
+
+2. Standardise the $f_0$ values, refit the model and inspect its coefficients.
+```{r}
+# Write your solution here.
+```
+
+3. Express the **original** (non-standardised) $f_0$ values in kHz (1 kHz = 1000 Hz).
+```{r}
+# Write your solution here.
+```
+
+4. Refit the model using the $f_0$ values expressed in kHz and inspect its coefficients.
+```{r}
+# Write your solution here.
+```
+
+5. Calculate standard deviation of the $f_0$ values expressed in kHz.
+```{r}
+# Write your solution here.
+```
+
+6. Standardise the $f_0$ values expressed in kHz.
+```{r}
+# Write your solution here.
+```
+
+7. Refit the model again using the standardised $f_0$ values you obtained in point 6 and inspect its coefficients.
+```{r}
+# Write your solution here.
+```
+
+8. Summarise and explain your findings below:
+
+
+# Problem 2
+
+1. Using the same data set, standardise both the dependent and the independent variables.
+```{r}
+# Write your solution here.
+```
+
+2. Refit the model using the standardised values, visualise it and inspect its coefficients.
+```{r}
+# Write your solution here.
+```
+
+3. Explain why the regression line crosses the point of origin (0, 0).
+
+
+4. Demonstrate that the estimate of slope is equal to the correlation coefficient between these variables.
+
+**Hint:** To calculate correlation between variables, you the `cor` function.
+
+```{r}
+# Write your solution here.
+```
+
+# Problem 3
+
+Here is some simulated data in which `x` and `y` are completely unrelated (notice how in the code below we do not use `x` to calculate `y`):
+```{r}
+d <- tibble(x = rnorm(50, 0, 1),
+            y = rnorm(50, 0, 1))
+```
+
+Fit a linear model using `x` as the independent variable and `y` as the dependent variable. Print the model summary.
+```{r}
+# Write your solution here.
+```
+
+Is there anything in the model summary that suggest that the pairing between `x` and `y` is indeed random?
+
+
+# Problem 4
+
+What is the correlation coefficient of `x` and `y` in the following plot (for the figure, see the PDF)? Only one answer is correct.
+
+1. -0.75
+2. 0.15
+3. -0.2
+4. 0.85
+
+![](scatter.pdf){#id .class width=70%}
+
+
+# Problem 5
+
+What is the coefficient of determination in this case?
+
+```{r}
+# Write your solution here.
+```
+
+# Problem 6
+
+The file `crime-freq.csv` includes frequencies of words in Dostoyevsky's *Crime and punishment*.
+```{r message=FALSE}
+crime <- read_csv('crime-freq.csv')
+head(crime)
+```
+
+The data is organised in three columns:
+
+- `word`
+- `frequency`: number of occurrences
+- `rank`: frequency rank of a word in the text -- the most frequent word has a rank of one, the second most frequent word has a rank of two etc.
+
+1. Visualise the distribution of word frequencies. Describe its shape.
+```{r}
+# Write your solution here.
+```
+
+2. Plot the relationship between rank (as the independent variable) and word frequency (as the dependent variable).
+```{r}
+# Write your solution here.
+```
+
+3. According to Zipf's law the relationship between word ranks and frequencies should be approximately linear when both variables are expressed on log-scale. Check whether this holds for *Crime and punishment* by fitting an appropriate regression model and visulising it. How well does it work? Use the model summary to determine the model's goodness-of-fit.
+
+```{r}
+# Write your solution here.
+```
+
+4. Using the model coefficients to calculate expected frequencies (on linear scale) for words with rank 100 and 500. Compare them to the actual frequencies in the corpus.
+
+```{r}
+# Write your solution here.
+```
+
+
+
+

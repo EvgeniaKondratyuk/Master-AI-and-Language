@@ -1,0 +1,33 @@
+---
+title: "Analysis of linguistic diversity"
+author: "Evgenia Kondratyuk"
+date: "`r format(Sys.time(), '%d %B %Y')`"
+output:
+  html_document:
+    df_print: paged
+editor_options:
+  chunk_output_type: console
+---
+
+## Loading the package and data
+
+First, I load the tidyverse package, which provides tools for working with data.
+Then I read in the Nettle (1999) dataset, which contains information about countries,
+their climate and the number of languages spoken in each one.
+```{r}
+library(tidyverse)
+nettle <- read_csv('nettle_1999_climate.csv')
+```
+## Total number of languages
+
+Next, I use the `sum()` function on the `Langs` column to add up the number of
+languages across all countries in the dataset.
+```{r}
+sum(nettle$Langs)
+```
+The result shows the total number of languages counted across all countries in the sample.
+
+```{r}
+
+```
+

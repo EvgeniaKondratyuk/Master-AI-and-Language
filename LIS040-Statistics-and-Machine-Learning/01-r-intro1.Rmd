@@ -1,0 +1,361 @@
+---
+title: "R Introduction I"
+author: "Marcin Włodarczak, edited by David Pagmar"
+date: "`r format(Sys.time(), '%d %B %Y')`"
+output:
+  html_document:
+    df_print: paged
+editor_options:
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, tidy = FALSE, size = 'footnotesize', fig.align = 'center', out.width = '0.7\\textwidth', cache = FALSE)
+```
+
+# About this document
+
+Before we start, let's take a look the document you are reading. It was written using [R Markdown](https://rmarkdown.rstudio.com/lesson-1.html), which is a markup language allowing mixing of code and text. R Markdown documents are regular plain-text files and are by convention saved with the `.Rmd` extension. Even though it is a plain-text format, Markdown allows simple text formatting, for example *italic* or **bold**.
+
+More importantly, R Markdown also allows us to include *and execute* R code. You do this by by enclosing it in a field (or a *chunk*) like this:
+
+```{r}
+2 + 3
+```
+
+In RStudio, you can execute a line of code by placing the cursor anywhere on that line and pressing `Ctrl + ENTER` (`Cmd + ENTER` on macOS). You can also execute the whole chunk by clicking the little green triangle icon on the right or by pressing `Ctrl + Shift + ENTER` (`Cmd + Shift + ENTER` on macOS).
+
+Another particularly nice feature of R Markdown is that it can be exported to many formats, such as HTML, a Word document and (if you have got \LaTeX installed) to a PDF. In RStudio, you can access the export functionality using the `Knit` menu.
+
+# Learning a new language
+
+Picking up a programming language is not unlike learning to speak a new natural language. You have to learn the basic building blocks (nouns, verbs, adjectives) as well as rules for building valid expressions. Below, we will go over some of the basics of R.
+
+# Numbers
+
+Most of the time, we will be working with numbers. In fact, we can use R as a sort of calculator on steroids:
+
+```{r}
+-2 + 8
+19.2 - 7.1
+7 * 6.6
+34 / 7.3
+```
+
+Note that the usual operator precedence applies:
+
+```{r}
+3 + 2 * 4
+```
+
+If that is not what you want, you can always use parentheses:
+
+```{r}
+(3 + 2) * 4
+```
+
+One thing which R can do and which regular calculators cannot is creating *variables*, that is names which refer to values. These can then be used in subsequent expressions. For instance:
+
+```{r}
+x <- 3 * 3
+x / 2
+```
+
+## Exercise
+
+What does the following do?
+
+```{r}
+5.7 %% 3 #the reminder 2.7
+```
+
+# Logical values
+
+Note that the result of an operation does not have to be number either. We can, for example, compare two numbers and get a *logical value* (i.e. either `TRUE` or `FALSE`):
+
+```{r}
+5 < 3 #False
+6 >= -1 * 3 #True
+121 == 11^2 #True
+```
+
+Or course, here we can use variables too:
+
+```{r}
+x <- 8 / 2 # x = 4
+y <- pi^2 # 3.14 * 3.14 = 9.8596 
+z <- x <= y 
+z
+```
+
+The value of z is now `r z`.
+
+It might not look like much but logical values are extremely useful for indexing as we will see below.
+
+## Exercise
+
+Write an expression which checks whether a number is even (divisible by 2).
+
+```{r}
+# Write your solution here.
+y <- 4
+z <- y %% 2 == 0
+z
+```
+
+# Functions
+
+This is all fine but how do we calculate the square root or a logarithm of a number? For this we need to know how to call functions. As a matter of fact, the familiar mathematical operators, like `+`, `^`, `/`, are functions too - they take arguments and return values For instance, in the expression `2 + 3`, `+` is a function applied to two arguments `2` and `3`, which returns `5` as a value. What is special about these operators is that they use an infix notation, that is the arguments are placed around the operator. Regular R functions use a prefix notation instead, where the name of the function comes first and the arguments are listed in parentheses and separated by commas.
+
+Imagine, for instance, that R did not come with the `+` operator for addition but had a `plus` function instead, which takes two numbers as arguments and returns the sum. We would call this function like this: `plus(2, 3)`.
+
+All R functions follow this notation. Here is how to get a square root and a logarithm (base 2) of a number:
+
+```{r}
+sqrt(121)
+log2(8) # 2^3 = 8
+```
+
+Similarly, R comes with the function `round`, which can be used for rounding numbers. This function takes a number as an argument:
+
+```{r}
+round(pi) 
+```
+
+We can also supply a second argument which tells R how many decimal places we want it to return:
+
+```{r}
+round(pi, 3) # rounding up to 3rd decimal
+```
+
+Not that this second argument is optional. If we skip it, it defaults to 0.
+
+Some functions take no (obligatory) arguments. For instance, `ls` lists all variables we have created in the current R session:
+
+```{r}
+ls() 
+```
+
+R comes with a great many built-in functions and many more are available through external packages. If you want to know more about a function, you can always consult the built-in help system by typing the function name in the R console preceded with `?`. For instance, this will look up the help page for `round()`:
+
+```{r,eval=FALSE}
+?round
+```
+
+# Vectors
+
+Working with individual values is useful but it will only get us so far. Soon enough we will need to work with *collections* of numbers. The easiest way to achieve this in R is to create a vector using the `c` function:
+
+```{r}
+v <- c(99.3, -55.1, -93.7, 17.3, -30.0, -64.7, -42.6, 27.9, -0.8, 26.2, 38.9,
+       -0.2, 34.0, 58.7, -17.1)
+v
+```
+
+What is going on below?
+
+```{r}
+v * 2
+```
+
+When we multiply a (numeric) vector by a number, R carries out the operation *element-wise*, that is it multiplies each element in turn. This is something called *vectorisation* and works with other operations too:
+
+```{r}
+v + 100
+v^2
+```
+
+There are a couple of other things we would like to be able to do with vectors. You should be able to guess what these do:
+
+```{r}
+length(v)
+max(v)
+min(v)
+range(v)
+sum(v)
+sum(v) / length(v)
+mean(v)
+```
+
+We might also want to access individual elements by their position. This is done through *indexing*, which tells R which elements to retrieve. For instance, we could ask for the first and eleventh elements like this:
+
+```{r}
+v[1]
+v[11]
+```
+
+## Exercise
+
+How we get the last element of a vector?
+
+```{r}
+# Write your solution here.
+length(v)
+v[15]
+```
+
+However, we do not need to index vectors one element at a time. Below, we access the first and the eleventh element in vector `v` by indexing it using an integer vector `c(1, 11)`.
+
+```{r}
+v[c(1, 11)]
+```
+
+Here we want two copies of the element at index 3 followed by index 5, 2 and 3 again:
+
+```{r}
+v[c(3, 3, 5, 2, 3)]
+```
+
+We can use the same idea to get ranges of values. For instance, to get all elements between the index 3 and 6, we could say:
+
+```{r}
+v[c(3, 4, 5)]
+```
+
+However, this will get tiresome for longer ranges so we can use a shortcut:
+
+```{r}
+v[3:5]
+```
+
+More commonly, we will do indexing using a logical vector (a vector whose all elements are `TRUE` or `FALSE`). For instance, we could get all positive elements in our vector `v` like this:
+
+```{r}
+v[v > 0]
+```
+
+What is happening here is the following. The expression in brackets returns a logical vector of the same length as the original vector `v` with individual values begin `TRUE` if the corresponding element in `v` is positive (i.e. if the condition is met) and `FALSE` otherwise:
+
+```{r}
+v > 0
+```
+
+If we use the resulting logical vector to index, we only get those elements in `v` which correspond to `TRUE` values:
+
+```{r}
+v[v > 0]
+```
+
+What is more we can combine logical expressions using `&` (AND) and `|` (OR). For instance, we can use this idea to access all positive elements of `v` which are also smaller than 30:
+
+```{r}
+v[v > 0 & v < 30]
+```
+
+## Exercise
+
+And what does this do?
+
+```{r}
+v[v > 0 | v < -10] # checks the items grater that 0 or lower than -10
+```
+
+## Exercise
+
+Instead of typing our data literally as we did above, we can read in data stored in external files (which we'll learn how to do next time) or we can ask R to generate some random data for us. Here we want 100 random numbers between -10 and 20; we are using what is called a uniform distribution, meaning that all numbers have the same probability of being chosen. For more information, see `?runif`.
+
+```{r}
+x <- runif(100, -10, 20) # (n, min = -10, max = 20)
+```
+
+Since this is a long vector, we probably do not want to print all the values. Instead, we might have a look at a couple of element at the beginning or the end:
+
+```{r}
+head(x)
+tail(x)
+```
+
+Find out the following:
+
+- How many elements does this vector consist of?
+- How many elements are negative?
+- What percentage of elements are negative?
+- What is the largest element smaller than -5?
+- What is the sum of elements at indices 30 through 50?
+
+```{r}
+# Write your solution here.
+length(x) # 100
+length(x[x < 0]) 
+y <- length(x) - length(x[x < 0]) * 100 / length(x) # percentage of negative items
+y
+max(x[x < -5]) #largest element smaller than -5
+sum(x[30:50])
+
+```
+
+# Textual data
+
+In addition, we also need to be able to handle "textual" data. We can put these in *strings*, that is pieces of text enclosed in (double or single) quotation marks:
+
+```{r}
+'This is a single-quoted string.'
+"And this is a double-quoted string"
+```
+
+Note that the two string types are equivalent:
+
+```{r}
+'s' == "s"
+```
+
+We can, of course, construct a vector of strings:
+
+```{r}
+v <- c('one', 'two', 'three', 'one', 'two')
+```
+
+Note that all vector elements must be of the same type. If they are not, R will try to convert them. For instance, below the integer `2` becomes a string `'2'`.
+
+```{r}
+c('one', 2, 'three')
+```
+
+Otherwise, string vectors behave very much like numeric vectors:
+
+```{r}
+length(v)
+v[2:3]
+v[v != 'two']
+```
+
+## Exercise
+
+What do these do?
+
+```{r}
+unique(v)
+table(v)
+```
+
+```{r}
+x <- c("one", "two", "three", "four", "five", "six", "seven", "one", "two", "seven", "two", "seven")
+unique(x)
+table(x)
+```
+
+Of course, if we try to apply an mathematical operation to a string vector, we get an error:
+
+```{r error=TRUE}
+sqrt(v)
+```
+
+A slight variation on string vectors are *factors*, where the set of possible values is closed:
+
+```{r}
+f <- as.factor(v)
+```
+
+We can then access all the possible values as follows:
+
+```{r}
+levels(f)
+```
+
+Note that levels of a factor include all possible values even if they do not actually occur in factor itself:
+
+```{r}
+f[1:2]
+```
+
+The distinction between vectors and factors is not immediately obvious, it will become useful later in our R careers so it is good to keep it in mind.

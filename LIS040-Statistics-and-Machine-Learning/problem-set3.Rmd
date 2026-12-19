@@ -1,0 +1,94 @@
+---
+title: Problem set 3
+output: pdf_document
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, tidy = FALSE, size = 'footnotesize', fig.align = 'center', out.width = '0.7\\textwidth', cache = FALSE)
+```
+
+Remember to load the `tidyverse` package before you start:
+```{r, message=FALSE}
+library('tidyverse')
+theme_set(theme_bw())
+```
+
+# Problem 1
+
+Let's generate some categorical data:
+```{r}
+d <- tibble(condition = rep(c('C1', 'C2', 'C3'), each = 50),
+            value = c(rnorm(50, 5, 2), rnorm(50, -2, 2), rnorm(50, 8, 2)))
+```
+
+Fit a model describing the relationships between `condition` and `value` and plot the distribution of its residuals. Are the assumptions of linear regression satisfied in this case?
+```{r}
+# Write your solution here.
+```
+
+Next, explain why the distribution of residuals ends up being approximately normal even though the distribution of the dependent variable looks like this:
+```{r}
+ggplot(d, aes(value)) +
+  geom_density()
+```
+
+
+# Problem 2
+
+Say that you are particularly interested in the comparison between conditions `C2` and `C3`. Change the reference of the `condition` variable such that the model summary gives you the information you need.
+
+```{r}
+# Write your solution here.
+```
+
+# Problem 3
+
+Explain why the models from Problem 1 and Problem 2 have identical values of $R^2$.
+
+
+# Problem 4
+
+The file `durationsGe.csv` includes a modified version of the dataset in the `languageR` library (see `?durationsGe` for details). The data consists of durations of prefix "ge-" in Dutch (in seconds) alongside an estimate of speech rate (in syllables per second). **Remember to set the working directory to the location of this document.**
+```{r message=FALSE}
+durationsGe <- read_csv('durationsGe.csv')
+```
+
+Fit a linear model predicting duration of the prefix from speech rate and inspect the distribution of residuals. 
+```{r}
+# Write your solution here.
+```
+
+If necessary, transform the variables, refit the model and again inspect the distribution of residuals. Did the transformation have the expected effect?
+```{r}
+# Write your solution here.
+```
+
+# Problem 5
+
+Use the `ratings` data set from the `languageR` package to fit a model predicting the mean size rating of the referent from the mean familiarity of a word and interpret its coefficients.
+```{r message=FALSE}
+library('languageR')
+data(ratings)
+
+# Write your solution here.
+```
+
+Next, analyse the distribution of residuals to find out whether the model satisfies the assumptions of linear regression.
+```{r}
+# Write your solution here.
+```
+
+Can you identify and fix the source of the problem in the distribution of residuals you obtained above?
+
+```{r}
+# Write your solution here.
+```
+
+# Problem 6
+
+Add `Frequency` as an additional predictor to the final model you fitted in the problem above and interpret the coefficients. What can you say about relative sizes of the individual effects?
+```{r}
+# Write your solution here.
+```

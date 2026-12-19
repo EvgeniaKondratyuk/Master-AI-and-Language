@@ -1,0 +1,245 @@
+---
+title: "R introduction II"
+author: "Marcin Włodarczak, edited by David Pagmar"
+date: "`r format(Sys.time(), '%d %B %Y')`"
+editor_options:
+  chunk_output_type: console
+output: pdf_document
+---
+
+# Tabular data
+
+Vectors and factors are a step in the right direction but what we really want is to be able to work with tabular data. This is what data frames are good for:
+```{r}
+d <- data.frame(name = c('jens', 'jenny', 'mattias', 'david', 'johanna'), 
+                age = c(32, 29, 45, 71, 48),
+                employed = c(TRUE, FALSE, TRUE, FALSE, TRUE))
+```
+
+As you can see in the example above, each column in a data frame is actually a vector so everything we learned previously applies to them. That means that if we can figure out how to access individual columns, we'll be able to achieve a lot. Fortunately, that is not difficult to all!
+```{r}
+d$age
+d$employed
+```
+
+Now we can do all the familiar vector magic:
+```{r}
+length(d$name)
+range(d$age)
+```
+
+We can even do more complex queries. For instance, we can get names of all people older than 40 like this (remember that we can use logical vectors to filter vector values based on a specific criterion):
+```{r}
+d$name[d$age > 40]
+```
+
+## Exercise
+
+What does this do?
+```{r}
+mean(d$age[d$employed]) # mean age of employed
+```
+
+
+## Exercise
+
+Calculate the percentage of employed in our sample:
+```{r}
+# Write your solution here.
+mean(d$employed) * 100
+
+```
+
+Hint: When logical values are passed to mathematical operators, in many cases they are treated as 1 (for `TRUE`) and 0 (for `FALSE`):
+```{r}
+sum(c(TRUE, FALSE, TRUE))
+```
+
+There are also many functions specific to data frames, for instance:
+```{r}
+nrow(d)     # Get the number of rows
+ncol(d)     # Get the number of columns
+colnames(d) # Get column names
+```
+
+For columns with categorical data, we can get counts in each category using `table`:
+```{r}
+table(d$employed)
+```
+
+# Tidyverse
+
+So far we have been using only built-in R functions. However, the book we are using for this course relies heavily on *tidyverse*, which is a collection of packages created with the aim of helping you write cleaner and more easily maintainable R code. It is, therefore, essential that we cover the basics of tidyverse in this short R introduction. 
+
+You can install tidyverse with the following command (**note that you only need to do it once**):
+```{r eval=FALSE}
+install.packages('tidyverse')
+```
+
+In order to be able to use the package, we have to load it first:
+```{r message=FALSE}
+library('tidyverse')
+library('dplyr')
+```
+
+Now we are ready to go!
+
+# Reading in data from files
+
+While it is possible to construct data frames as we did in the example above, usually we will read tabular data from a file, using the tidyverse `read_csv` function (note that there is also a built-in `read.csv` function, which does something fairly similar but we are going to stick to the tidyverse version for consistency). The function takes a file path as an argument. You can specify it as an *absolute path*, which will normally begin with something like `C:/Users/` on Windows, `/Users/` on macOS and `/home/` on Linux. However, it is much more convenient to put your data files in the same directory as your R Markdown document (or in its subdirectory) and use a *relative path*, i.e. a path which is relative to the location of the `Rmd` file itself. In that case, you also have set the R working directory to the location of your Rmarkdown file. In RStudio you can do it by clicking on `Session -> Set working directory -> To source file location` in the menu bar. 
+
+Here, we read the file `vowel_formants.csv` located in the same directory as the present file:
+```{r}
+vowels <- read_csv('vowel_formants.csv')
+```
+
+The resulting object is a `tibble` (and is very similar to the built in `data.frame`).
+
+The tibble contains seven columns, corresponding to the columns in the original file.
+
+- file name (`file`)
+- vowel (`vowel`): ae=*had*, ah=*hod*, aw=*hawed*, eh=*head*, er=*heard*, ey=*haid*, ih=*hid*, iy=*heed*, oa=*boat*, oo=*hood*, uh=*hud*, uw=*who'd*)
+- speaker category (`speaker`): `w` for women, `m` for men, `g` for girls and `b` for boys
+- vowel duration (`dur`)
+- fundamental frequency (`f0`)
+- frequencies of the first two formants (`f1`, `f2`)
+
+# Interacting with data frames
+
+Tidyverse provide a number of convenience functions for interacting with tibbles. In addition, it allows us to chain operations, with the output of the previous command being passed to next using the `%>%` operator.
+
+For instance, we can get a subset of rows which satisfy a specific criterion using `filter` and count them using `count`. In the snippet below, we chain these two operations together by first getting all rows where the speaker is female (a girl or a woman) and whose $f_0$ is above 200 Hz, and then counting them:
+```{r}
+vowels %>%
+  filter((speaker == 'w' | speaker == 'g') & f0 > 200) %>%
+  count()
+```
+
+We can also retrieve specific columns (e.g. `vowel`, `f1` and `f2`) with `select`:
+```{r}
+vowels %>%
+  select(vowel, f1, f2)
+```
+
+Let's now put it all together. In the example below, we first filter out all rows with F1 values smaller than 500 Hz and F2 values higher than 2500 Hz, then select the `vowel` column and obtain all its unique elements (i.e. all unique vowel labels).
+```{r}
+vowels %>%
+  filter(f1 < 500 & f2 > 2500) %>%
+  select(vowel) %>%
+  unique()
+```
+
+In order to change values or add columns, use can use `mutate`. For instance, we could transform f0 values to semitones (re 1 Hz)  and add it as a new column `f0_st` as follows:
+```{r}
+vowels <- vowels %>%
+  mutate(f0_st = 12 * log2(f0))
+```
+
+## Exercise
+
+Use the `vowels` data set to do the following:
+
+- Find out how many data points (rows) are present in the `vowels` data set.
+
+```{r}
+# Write your solution here.
+rows_count <- vowels %>% print(n = Inf)
+count(rows_count)
+# 1668
+```
+
+- Convert the duration in the `dur` column from miliseconds to seconds (1 s = 1000 ms) and add the result as a new column `dur_ms`.
+
+```{r}
+# Write your solution here.
+vowels <- rename(vowels, dur = duration)
+vowels <- mutate(vowels, dur_ms = dur/1000)
+head(vowels)
+```
+
+- In some cases, F2 could not be identified and the corresponding value in the data is zero. Find out home many such cases there were.
+
+```{r}
+# Write your solution here.
+vowels %>%
+  filter(f2 == 0) %>%
+  nrow()
+```
+
+- Remove those cases from the data set.
+
+```{r}
+# Write your solution here.
+vowels <- vowels %>%
+  filter(f2 != 0)
+head(vowels)
+```
+
+- Extract all vowels produced by children (boys and girls)
+
+```{r}
+# Write your solution here.
+children <-  vowels %>%
+  filter(speaker %in% c('b', 'g'))
+  nrow(children)
+```
+
+- Find out how many data points there are in each speaker category (women, men, girls, boys)
+
+```{r}
+# Write your solution here.
+vowels %>%
+  count(speaker)
+```
+
+# Plotting
+
+R comes with a number of built-in plotting functions. For instance, to create a simple scatterplot with `f2` on the x-axis and `f1` on the y-axis, we can say:
+```{r}
+plot(vowels$f2, vowels$f1)
+```
+
+The built-in plotting functions are quick and easy but most of the examples in the textbook use a package called `ggplot2`. This is quite a complex package which defines its own syntax for creating potentially rich plots. The idea of `ggplot2` is that you build a plot by specifying where data should come from (using aesthetic mappings) and, separately, how the data should be represented graphically (using geometric objects or *geoms*). For instance, below we get the `f2` and `f1` attributes from the data frame `vowels`, map them to the `x` and `y` axes and use `geom_point` to represent them as points:
+```{r}
+ggplot(vowels, aes(x = f2, y = f1)) +
+  geom_point()
+```
+
+If you are not a fan of the default grey theme (I'm not!), you can change it like this:
+```{r}
+ggplot(vowels, aes(x = f2, y = f1)) +
+  geom_point() +
+  theme_bw()
+```
+
+We can also change the theme globally for all plots in the current R session:
+```{r}
+theme_set(theme_bw())
+```
+
+We could also color them by `vowel`:
+```{r}
+ggplot(vowels, aes(x = f2, y = f1, color = vowel)) +
+  geom_point()
+```
+
+The power of `ggplot` comes from the fact that a single plot can combine several geoms. For instance, below we additionally draw an ellipse around all instances of a single vowel. We also flip the axes (why would we want to do it?).
+```{r}
+ggplot(vowels, aes(x = f2, y = f1, color = vowel)) +
+  geom_point() +
+  stat_ellipse() +
+  scale_x_reverse() +
+  scale_y_reverse()
+```
+
+Plots produced with `ggplot` can get quite complicated:
+```{r}
+ggplot(vowels, aes(x = f2, y = f1, color = vowel, label = vowel)) +
+  geom_text() +
+  stat_ellipse() +
+  scale_x_reverse() +
+  scale_y_reverse() +
+  facet_wrap(. ~ speaker, ncol = 2)
+```
+
+We will encounter many other examples of plots later on.
