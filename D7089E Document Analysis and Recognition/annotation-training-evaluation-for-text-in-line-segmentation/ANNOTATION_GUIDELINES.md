@@ -19,8 +19,12 @@ Export: Ultralytics YOLO Segmentation 1.0.
 3. Polygons must not overlap or cross. Where two lines touch, split along the gap between them.
 4. Markers such as "(a)" at the start of a line get their own polygon.
 5. Crossed-out words are part of the line they are written on.
-6. Short underlines and dashes that touch the text belong to the line; long ruled filler lines do not.
-7. Words inserted above a line: TO DECIDE after checking the test pages.
+6. A dash or stroke that directly follows the last word belongs to the line;
+   long filler strokes standing apart do not.
+7. Words inserted above a line belong to the polygon of the line below.
+8. A gap inside a physical line does not split it: one polygon per line.
+9. Text written inside or under the stamp is part of the stamp.
+10. Marginal notes: one polygon per physical line of the note; isolated pencil marks that are not text are not annotated.
 
 ## Not annotated
 
