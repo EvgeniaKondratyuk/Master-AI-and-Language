@@ -1,0 +1,15 @@
+# data and training output (not published)
+data/
+runs/
+*.zip
+*.cache
+
+# model weights: ignore everything except our final ones
+*.pt
+!weights/*.pt
+
+# Python / OS
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
