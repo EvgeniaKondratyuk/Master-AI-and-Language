@@ -35,6 +35,7 @@ Export: Ultralytics YOLO Segmentation 1.0.
 
 Isolated marks that are not text (pencil strokes, ticks, ink blots standing apart),
 ruled lines, stains, holes, the paper border, empty areas.
+Text from the neighbouring page that is visible at the image edge is not annotated.
 
 ## Change log
 
