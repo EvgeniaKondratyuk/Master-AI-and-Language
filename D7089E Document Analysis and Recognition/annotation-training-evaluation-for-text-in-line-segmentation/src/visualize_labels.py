@@ -42,16 +42,16 @@ def show_labels(image_path, label_path, out_name):
     plt.savefig(RESULTS / out_name, dpi=120, bbox_inches="tight")
     plt.show()
 
-name = "002_579_001"
-show_labels(DATA / "bentham_test/images" / f"{name}.jpg",
-            DATA / "bentham_test/labels" / f"{name}.txt",
-            f"gt_{name}.png")
+name = "002_541_001"
+show_labels(DATA / "bentham_train" / f"{name}.jpg",
+            ROOT / "annotations/batch-01" / f"{name}.txt",
+            f"pilot_{name}.png")
 
 # %%
 # Pilot check: my CVAT export drawn on the training page
 name = "002_541_001"
 show_labels(DATA / "bentham_train" / f"{name}.jpg",
             DATA / "cvat_export/pilot/labels/train" / f"{name}.txt",
-            f"pilot_{name}.png")# %%
+            f"pilot_{name}.png")
 
 # %%
