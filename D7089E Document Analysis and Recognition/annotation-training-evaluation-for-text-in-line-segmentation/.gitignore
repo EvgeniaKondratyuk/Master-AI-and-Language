@@ -12,4 +12,4 @@ runs/
 .venv/
 __pycache__/
 .ipynb_checkpoints/
-.DS_Store
+.DS_Store*.docx
