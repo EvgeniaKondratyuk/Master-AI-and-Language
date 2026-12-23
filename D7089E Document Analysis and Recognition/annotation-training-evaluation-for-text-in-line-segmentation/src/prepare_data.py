@@ -1,5 +1,4 @@
 # %% Cell 1: pair each label file with its image, per batch
-
 from pathlib import Path
 import random
 import shutil
@@ -68,3 +67,21 @@ split_lines = ([f"train {img.stem}" for img, _ in train_pairs]
                + [f"val {img.stem}" for img, _ in val_pairs])
 (ANNOT / "split.txt").write_text("\n".join(split_lines) + "\n")
 print("split.txt:", len(split_lines), "lines")
+
+# %% Cell 5: learning-curve subsets - the first n training pages, same 4 val pages
+def build_subset(n):
+    out = DATA / f"yolo_bentham_p{n:02d}"
+    if out.exists():
+        shutil.rmtree(out)
+    for split, pairs in [("train", train_pairs[:n]), ("val", val_pairs)]:
+        (out / "images" / split).mkdir(parents=True)
+        (out / "labels" / split).mkdir(parents=True)
+        for img, lab in pairs:
+            shutil.copy(img, out / "images" / split / img.name)
+            shutil.copy(lab, out / "labels" / split / lab.name)
+    (out / "data.yaml").write_text((OUT / "data.yaml").read_text().replace(str(OUT), str(out)))
+    print(out.name, "train:", [img.stem for img, _ in train_pairs[:n]])
+    return out
+
+build_subset(4)
+
