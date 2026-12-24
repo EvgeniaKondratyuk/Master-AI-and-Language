@@ -1,0 +1,9 @@
+data/
+models/
+external/
+.venv/
+__pycache__/
+results/pages/
+*.docx
+.DS_Store
+.ipynb_checkpoints/

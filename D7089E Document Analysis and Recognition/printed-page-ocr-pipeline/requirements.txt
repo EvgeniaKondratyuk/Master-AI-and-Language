@@ -1,0 +1,8 @@
+ultralytics>=8.4
+torch
+opencv-python
+numpy<2
+scipy
+editdistance
+pyyaml
+matplotlib
