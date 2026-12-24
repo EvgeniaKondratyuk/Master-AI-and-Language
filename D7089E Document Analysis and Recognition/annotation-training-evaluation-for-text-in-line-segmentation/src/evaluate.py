@@ -220,4 +220,26 @@ metrics_file.write_text(json.dumps(test_scores, indent=2))
 for name, n in [("p04_yolo26n_seg_best", 4), ("b1_yolo26n_seg_best", 8), ("b2_yolo26n_seg_best", 16)]:
     print(f"{n:2d} pages:", test_scores[name])
 
+# %% Cell 12: report figures - smaller copies of the chosen drawings, plus one close-up
+FIG = RESULTS / "figures"
+FIG.mkdir(exist_ok=True)
+chosen = {
+    "fig1_bentham_best_072_050_003.jpg": "pred_vs_gt_b2_yolo26n_seg_best_072_050_003.jpg",
+    "fig2_bentham_worst_035_321_001.jpg": "pred_vs_gt_b2_yolo26n_seg_best_035_321_001.jpg",
+    "fig3_simancas_AGS_CCA_CED_0256_0065_conf0.1.jpg": "pred_vs_gt_b2_yolo26n_seg_best_AGS_CCA_CED_0256_0065_conf0.1.jpg",
+}
+for new, old in chosen.items():
+    img = cv2.imread(str(RESULTS / old))
+    h, w = img.shape[:2]
+    small = cv2.resize(img, (round(w * 1600 / h), 1600), interpolation=cv2.INTER_AREA)
+    cv2.imwrite(str(FIG / new), small, [cv2.IMWRITE_JPEG_QUALITY, 85])
+    print(new, small.shape[1], "x", small.shape[0])
+
+# close-up of five lines on the best page, at full resolution
+img = cv2.imread(str(RESULTS / chosen["fig1_bentham_best_072_050_003.jpg"]))
+h, w = img.shape[:2]
+crop = img[int(0.20 * h):int(0.36 * h), int(0.06 * w):int(0.72 * w)]
+cv2.imwrite(str(FIG / "fig1b_closeup_072_050_003.jpg"), crop, [cv2.IMWRITE_JPEG_QUALITY, 90])
+print("fig1b_closeup", crop.shape[1], "x", crop.shape[0])
+
 # %%
