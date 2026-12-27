@@ -242,4 +242,4 @@ crop = img[int(0.20 * h):int(0.36 * h), int(0.06 * w):int(0.72 * w)]
 cv2.imwrite(str(FIG / "fig1b_closeup_072_050_003.jpg"), crop, [cv2.IMWRITE_JPEG_QUALITY, 90])
 print("fig1b_closeup", crop.shape[1], "x", crop.shape[0])
 
-# %%
+
