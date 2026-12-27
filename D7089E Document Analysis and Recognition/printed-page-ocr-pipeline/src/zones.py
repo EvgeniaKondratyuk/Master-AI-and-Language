@@ -52,4 +52,63 @@ for x0, y0, x1, y1 in pred:
 cv2.imwrite(str(PAGES_DIR / f"zones_{page}.jpg"), img)
 print("saved", (PAGES_DIR / f"zones_{page}.jpg").relative_to(ROOT))
 
+# %% Cell 3: all 40 pages - detect zones, save one JSON per page, match with GT blocks
+import csv
+
+def match(pred, gt_boxes, thr=0.5):
+    """One-to-one matching, highest IoU first. Returns a list of (pred index, gt index, iou)."""
+    pairs = sorted(((iou(p, g), i, j) for i, p in enumerate(pred) for j, g in enumerate(gt_boxes)),
+                   reverse=True)
+    used_p, used_g, out = set(), set(), []
+    for v, i, j in pairs:
+        if v < thr:
+            break
+        if i in used_p or j in used_g:
+            continue
+        used_p.add(i)
+        used_g.add(j)
+        out.append((i, j, v))
+    return out
+
+rows = []
+for page in all_pages:
+    r = model.predict(str(DATA / "pages" / f"{page}.jpg"), imgsz=1024, conf=0.25, verbose=False)[0]
+    h, w = r.orig_shape
+    zones = [{"bbox": [round(v) for v in b], "conf": round(c, 3)}
+             for b, c in zip(r.boxes.xyxy.tolist(), r.boxes.conf.tolist())]
+    (ZONES / f"{page}.json").write_text(
+        json.dumps({"page": page, "width": w, "height": h, "zones": zones}, indent=1))
+    gt_boxes = [b["bbox"] for b in load_gt(page)["blocks"]]
+    m = match([z["bbox"] for z in zones], gt_boxes)
+    mean_iou = sum(v for *_, v in m) / len(m) if m else 0.0
+    rows.append([page, len(gt_boxes), len(zones), len(m), round(mean_iou, 3)])
+
+with open(RESULTS / "zones_eval.csv", "w", newline="") as f:
+    csv.writer(f).writerows([["page", "gt_blocks", "zones", "matched", "mean_iou"]] + rows)
+
+n_gt, n_pred, n_match = (sum(r[k] for r in rows) for k in (1, 2, 3))
+print(f"GT blocks {n_gt}, zones {n_pred}, matched (IoU >= 0.5) {n_match}")
+print(f"recall {n_match / n_gt:.3f}, precision {n_match / n_pred:.3f}")
+print("pages where something is unmatched:")
+for p, g, z, mm, mi in rows:
+    if mm < g or mm < z:
+        print(f"  {p}: GT {g}, zones {z}, matched {mm}, mean IoU {mi:.2f}")
+
+# %% Cell 4: draw GT blocks (green) and detected zones (red) for any page
+def draw_zones(page):
+    img = cv2.imread(str(DATA / "pages" / f"{page}.jpg"))
+    for blk in load_gt(page)["blocks"]:
+        x0, y0, x1, y1 = map(int, blk["bbox"])
+        cv2.rectangle(img, (x0, y0), (x1, y1), (0, 180, 0), 6)
+        cv2.putText(img, blk["class"], (x0, y0 + 30), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 140, 0), 2)
+    for z in json.loads((ZONES / f"{page}.json").read_text())["zones"]:
+        x0, y0, x1, y1 = z["bbox"]
+        cv2.rectangle(img, (x0, y0), (x1, y1), (0, 0, 255), 3)
+    out = PAGES_DIR / f"zones_{page}.jpg"
+    cv2.imwrite(str(out), img)
+    return out
+
+for p in ["564_1.376", "564_1.036"]:
+    print("saved", draw_zones(p).relative_to(ROOT))
+
 # %%
