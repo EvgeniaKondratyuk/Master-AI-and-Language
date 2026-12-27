@@ -15,3 +15,5 @@ __pycache__/
 .DS_Store*.docx
 *.docx
 *.pages
+results/*.jpg
+results/*.png
