@@ -12,8 +12,10 @@ runs/
 .venv/
 __pycache__/
 .ipynb_checkpoints/
-.DS_Store*.docx
+.DS_Store
 *.docx
 *.pages
 results/*.jpg
 results/*.png
+
+
