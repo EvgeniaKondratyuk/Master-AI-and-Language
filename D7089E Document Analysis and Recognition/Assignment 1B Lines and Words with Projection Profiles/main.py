@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 ROOT = Path.cwd()
-IMAGES = ROOT / "images_B"            # the 8 course pages (not in the repository)
+IMAGES = ROOT / "images_B"            # the 8 course pages 
 RESULTS = ROOT / "results"
 STEPS = RESULTS / "steps"             # one figure per step, made on the design page
 OVERVIEWS = RESULTS / "overviews"     # one overview per page: lines red, words blue
@@ -27,7 +27,7 @@ SPECK = 15          # 2d: components smaller than this many pixels are specks
 LINE_FRAC = 0       # 3c: line threshold = LINE_FRAC x the zone's profile maximum (0 chosen over 3%)
 WORD_GAP = 0.15     # 4b: an empty gap wider than WORD_GAP x line height separates two words
 
-SHOW = "ipykernel" in sys.modules     # show figures in VS Code's interactive window, not when run as a script
+SHOW = "ipykernel" in sys.modules     # show figures in VS Code's interactive window
 
 def save(fig, name):
     """Save a figure to results/steps/ and show it (interactive) or close it (script)."""
@@ -81,7 +81,7 @@ def remove_border_components(bw):
     _, labels, stats, _ = cv2.connectedComponentsWithStats(bw, connectivity=8)
     x, y, w, h, area = stats.T
     remove = ((x == 0) | (y == 0) | (x + w == W) | (y + h == H)) & (area > MIN_AREA)
-    remove[0] = False                                   # label 0 is the background
+    remove[0] = False      # label 0 is the background
     bw_clean = bw.copy()
     bw_clean[remove[labels]] = 0
     return bw_clean, remove[labels]
@@ -179,7 +179,7 @@ def process(path):
                 tallest=tallest, lines=lines, words=words, gaps_all=gaps_all, word_gaps=word_gaps,
                 **rules), "ok"
 
-# quick check on the design page: must give the same numbers as your earlier run
+# quick check on the design page: must give the same numbers as earlier run
 res, msg = process(IMAGES / DESIGN_PAGE)
 print(msg, "| Otsu", res["otsu"], "| lines", len(res["lines"]), "| words", len(res["words"]))
 
@@ -260,14 +260,14 @@ for name, (r0, r1, c0, c1) in zones.items():
 fig, ax = plt.subplots(1, 2, figsize=(16, 11))
 vis = rgb(bw_clean)
 for a, b in rules["h_rules"]:
-    cv2.rectangle(vis, (0, a), (W - 1, b), (0, 255, 0), 8)            # horizontal rules: green
+    cv2.rectangle(vis, (0, a), (W - 1, b), (0, 255, 0), 8)   # horizontal rules: green
 for a, b in rules["v_rules"]:
-    cv2.rectangle(vis, (a, 0), (b, H - 1), (0, 150, 255), 8)          # vertical rules: blue
+    cv2.rectangle(vis, (a, 0), (b, H - 1), (0, 150, 255), 8) # vertical rules: blue
 ax[0].imshow(vis)
 ax[0].set_title("2c rules: horizontal (green), vertical (blue)")
 vis = rgb(bw_text)
-vis[dropped] = [255, 0, 0]                                            # removed before measuring: red
-PAD = 15                                                              # boxes drawn outside the text
+vis[dropped] = [255, 0, 0]     # removed before measuring: red
+PAD = 15                       # boxes drawn outside the text
 for (r0, r1, c0, c1), color in zip(zones.values(), [(255, 255, 0), (255, 0, 255), (0, 200, 255)]):
     cv2.rectangle(vis, (c0 - PAD, r0 - PAD), (c1 + PAD, r1 + PAD), color, 6)
 ax[1].imshow(vis)
@@ -314,7 +314,7 @@ for a, (name, frac) in zip(ax, [(n, f) for n in tallest for f in (0, 0.03)]):
     a.axis("off")
 save(fig, "3bcd_line_boxes_0_vs_3pct.png")
 
-lines = find_lines(bw_text, zones, tallest)          # chosen threshold LINE_FRAC
+lines = find_lines(bw_text, zones, tallest)    # chosen threshold LINE_FRAC
 print(len(lines), "lines on the design page with threshold", f"{LINE_FRAC:.0%}")
 
 # %% Cell 7: Part 4 - vertical profiles (4a), gap widths and word threshold (4b), word boxes (4c)
@@ -379,14 +379,14 @@ with open(RESULTS / "summary.csv", "w", newline="") as f:
             continue
         results[page] = res
         hts = np.array([b1 - b0 + 1 for _, _, b0, b1, _, _ in res["lines"]])
-        merged = int(np.sum(hts > 1.6 * np.median(hts)))      # much taller than a normal line
-        slivers = int(np.sum(hts < 0.5 * np.median(hts)))     # much shorter than a normal line
+        merged = int(np.sum(hts > 1.6 * np.median(hts)))  # much taller than a normal line
+        slivers = int(np.sum(hts < 0.5 * np.median(hts))) # much shorter than a normal line
         out.writerow([page, int(res["otsu"]), len(res["h_rules"]), len(res["v_rules"]), len(res["zones"]),
                       len(res["lines"]), merged, slivers, len(res["words"]), msg])
         print(f"{page}: Otsu {res['otsu']:.0f} | rules h {len(res['h_rules'])} v {len(res['v_rules'])} "
               f"| lines {len(res['lines'])} (merged {merged}, slivers {slivers}) | words {len(res['words'])}")
 
-        page_lines = LINES / page                              # one image per detected line
+        page_lines = LINES / page   # one image per detected line
         page_lines.mkdir(exist_ok=True)
         for zone, k, b0, b1, a0, a1 in res["lines"]:
             cv2.imwrite(str(page_lines / f"{zone.split()[0]}_{k:02d}.png"), res["img_gray"][b0:b1 + 1, a0:a1 + 1])
@@ -418,4 +418,4 @@ ax[1].set_ylabel("number of gaps (log)")
 ax[1].legend()
 save(fig, "4d_gap_histogram_8_pages.png")
 print("word gaps in px: median", np.median(all_px), "| 5th-95th percentile", np.percentile(all_px, [5, 95]).round(1))
-# %%
+
