@@ -17,7 +17,7 @@ Author: Evgenia Kondratyuk
 | Recognition | `src/recognize.py` | CRNN (CNN + BiLSTM, CTC), each line read once | `results/ocr/`, `results/part2_base_order.json` |
 | Reading order | `src/reading_order.py` | columns from the page middle; full-width zones read in the left column's flow | `results/part3_*.json` |
 | Evaluation | `src/evaluate.py` | page CER before and after reading order | `results/part4_cer_per_page.csv`, `results/figures/` |
-
+| Figures | `src/figures.py` | zones by kind, detected lines, zone order (rule vs flow) on example pages | `results/figures/fig1_zones_*.jpg`, `fig2_lines_*.jpg`, `fig3_order_*.jpg` |
 ## Results (40 pages)
 
 | Measure | Value |
