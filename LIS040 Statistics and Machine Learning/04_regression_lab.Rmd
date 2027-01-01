@@ -33,7 +33,7 @@ Let's start by generating some bivariate data.
 Our independent variable (`x`) consists of 30 random numbers between -10 and 10. To construct the dependent variable (`y`), we multiply each of these points by 0.5 and add 1.
 Finally, we add some normally distributed noise with the mean of 0 and standard deviation of 2.
 
-```{r}
+```{r} 
 d <- tibble(x = runif(30, -10, 10),
             y = 1 + 0.5 * x + rnorm(length(x), 0, 2))
 ```

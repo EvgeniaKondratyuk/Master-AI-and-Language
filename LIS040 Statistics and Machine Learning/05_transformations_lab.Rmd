@@ -105,7 +105,7 @@ coefficients(m_c)
 Here is the model predicting SPL from $f_0$ you worked with last time:
 ```{r message=FALSE}
 
-voice <- read_csv('f0-spl.csv')
+voice <- read_csv('f0_spl.csv')
 m_voice <- lm(spl ~ f0, voice)
 coefficients(m_voice)
 ```
@@ -159,6 +159,8 @@ m_01 <- lm(LogRT ~ ReadingScore_01, readers)
 
 After this transformation, a unit increase of reading score now spans the whole scale! Since we have compressed the scale by a factor of 100, the value of slope has been inflated by the same factor:
 ```{r}
+coefficients(m)
+coefficients(m_c)
 coefficients(m_01)
 ```
 
@@ -171,6 +173,7 @@ readers <- readers %>%
 We can check the the standard deviation of the transformed variable is indeed equal to 1:
 ```{r}
 sd(readers$ReadingScore_1sd)
+sd(readers$ReadingScore)
 ```
 
 Most commonly, this transformation is combined with centering and is known as *standardisation*, *z-normalisation* or *z-scoring*:
@@ -322,6 +325,8 @@ Clearly, log-transforming the variables improves model fit but how do we interpr
 m_s15 <- lm(LogRT ~ LogFrequency, s15)
 b0_s15 <- coefficients(m_s15)[1]
 b1_s15 <- coefficients(m_s15)[2]
+b0_s15
+b1_s15
 ```
 
 We can of course interpret the model using the log-transformed variables, that is in terms of log-seconds and log-counts. However, that is not very informative. After all, what is a decrease of reaction time equal to -0.12 $\log(ms)$. Unfortunately, translating coefficients from logarithmic to linear scale is a bit tricky since it involves switching between addition and multiplication.
@@ -370,6 +375,12 @@ s15 <- s15 %>%
 Refit the model using these variables:
 ```{r}
 # Write your solution here.
+m_log <- lm(Log2RT ~ Log2Frequency, s15)
+coefficients(m_log)
+
+ggplot(s15, aes(Log2Frequency, Log2RT))+
+  geom_point()+
+  geom_smooth(method = 'lm', se = FALSE)
 ```
 
 Next, interpret the model by calculating reaction times (in ms) for the words "garage" and "minuut":
@@ -383,6 +394,14 @@ x_log2 <- log2(x)
 
 ```{r}
 # Write your solution here.
+s15 <- s15 %>%
+  mutate(RT_ms = 2^Log2RT,
+         Frequency_ms = 2^Log2Frequency)
+m_ms <- lm(RT_ms ~ Frequency_ms, s15)
+coefficients(m_ms)
+ggplot(s15, aes(Frequency_ms, RT_ms))+
+  geom_point()+
+  geom_smooth(method = 'lm', se = FALSE)
 ```
 
 
