@@ -1,5 +1,5 @@
 ---
-title: "Data transformation"
+title: "Multiple regression"
 author: "Marcin Włodarczak"
 date: "`r format(Sys.time(), '%d %B %Y')`"
 editor_options:
@@ -72,8 +72,8 @@ summary(m3)
 How do we interpret the coefficients of this model?
 
 - Intercept: the value of `y` when both `x1` and `x2` are 0 equals `r round(coefficients(m3)[1], 2)`.
-- `x1`: the change in `y` corresponding to an increas of 1 in `x1` **while holding `x2` constant** equals `r round(coefficients(m3)[2], 2)`.
-- `x1`: the change in `y` corresponding to an increas of 1 in `x2` **while holding `x1` constant** equals `r round(coefficients(m3)[3], 2)`.
+- `x1`: the change in `y` corresponding to an increase of 1 in `x1` **while holding `x2` constant** equals `r round(coefficients(m3)[2], 2)`.
+- `x1`: the change in `y` corresponding to an increase of 1 in `x2` **while holding `x1` constant** equals `r round(coefficients(m3)[3], 2)`.
 
 Another thing to notice is that the coefficient of determination ($R^2$) in this model is higher than in either of the simple models:
 ```{r}
@@ -119,10 +119,14 @@ Create a model which **also** uses word length as a predictor. Compare the $R^2$
 words_m2 <- lm(RT ~ Freq + OrthLength, words)
 summary(words_m2)
 ```
+• Intercept: expected log-transformed reaction time for a word consisting of 0 characters and with log-transformed frequency of 0.
+• Freq: change in log-transformed reaction time corresponding to an increase of 1 in log-transformed frequency (while holding word length constant).
+• OrthLength: change in log-transformed reaction time corresponding to increasing word length by one character (while holding frequency constant).
 
 # Interpreting non-standardised coefficients
 
-Once we introduce predictors expressed on different scales, interpreting sizes of individual effects will be difficult since it will depend on the range of observed values. If we divide `x2` by 10, its effect will suddenly seem much larger than that of `x1`:
+Once we introduce predictors expressed on different scales, interpreting sizes of individual effects will be difficult since it will depend on the range of observed values.
+If we divide `x2` by 10, its effect will suddenly seem much larger than that of `x1`:
 ```{r}
 d2 <- d2 %>%
   mutate(x2_dec = x2 / 10)
@@ -149,8 +153,8 @@ Standardise predictors in the `beginningReaders` model and interpret its coeffic
 ```{r}
 # Write your solution here.
 words <-  words %>%
-  mutate(Freq_z =(Freq - mean(Freq)) / sd(Freq),
-         OrthLength_z = (OrthLength_z - mean(OrthLength) / sd(OrthLength)))
+  mutate(Freq_z = scale(Freq),
+         OrthLength_z = scale(OrthLength))
 words_m3 <- lm(RT ~ Freq_z + OrthLength_z, words)
 summary(words_m3)
 
@@ -188,7 +192,16 @@ Repeat the steps above for the `beginning_readers` model. Are any of the regress
 # Write your solution here.
 words_res <- residuals(words_m3)
 fitted_words <- fitted(words_m3)
-plot(fitted_words, words_res)
+hist(words_res)
+```
+
+```{r}
+qqnorm(words_res)
+qqline(words_res)
+```
+
+```{r}
+plot(fitted_words)
 ```
 
 # Indpendence assumption
