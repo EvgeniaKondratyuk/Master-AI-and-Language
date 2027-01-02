@@ -285,12 +285,9 @@ words <- words %>%
 summary(lm(RT ~ Freq_z + Class, words))
 ```
 Intercept: the expected log-transformed reaction time for a word from the animal class
-and with log-transformed frequency equal to the average value in the sample (note that
-this is the average over the entire sample, not just for the animal class!).
-• Frequency: the change in log-transformed reaction time corresponding to an increase of
-one standard deviation in log-transformed word frequency.
-• Class: The difference in log-transformed reaction time between the plant and animal
-categories.
+and with log-transformed frequency equal to the average value in the sample (note that this is the average over the entire sample, not just for the animal class!).
+• Frequency: the change in log-transformed reaction time corresponding to an increase of one standard deviation in log-transformed word frequency.
+• Class: The difference in log-transformed reaction time between the plant and animal categories.
 
 ## Exercise
 
@@ -300,13 +297,9 @@ Re-fit the model above with word length (`Length`) as an additional predictor. I
 # Write your solution here.
 summary(lm(RT ~ Freq_z + Class + Length, words))
 ```
-Intercept: the expected log-transformed reaction time for an animal word with 0 characters
-(Length is not centered in this model!) and log-transformed frequency equal to the average
+Intercept: the expected log-transformed reaction time for an animal word with 0 characters (Length is not centered in this model!) and log-transformed frequency equal to the average
 value in the sample.
-• Frequency: the change in log-transformed reaction time corresponding to an increase of
-one standard deviation in log-transformed word frequency.
-• Class: The difference in log-transformed reaction time between the plant and animal
-categories.
-• Length: The difference in log-transformed reaction time corresponding to extending the
-word length by one character (Length has not been standardised in this model!).
+• Frequency: the change in log-transformed reaction time corresponding to an increase of one standard deviation in log-transformed word frequency.
+• Class: The difference in log-transformed reaction time between the plant and animal categories.
+• Length: The difference in log-transformed reaction time corresponding to extending the word length by one character (Length has not been standardised in this model!).
 
