@@ -244,6 +244,9 @@ As an exercise, repeat the procedure in a scenario when $H_0$ is false. Does the
 
 ```{r}
 # Write your solution here.
+true_mean <- 25
+samp_false <- rnorm(100, mean=true_mean, sd = 5)
+t.test(samp_false, mu = 20)
 ```
 
 # Two-sample t-test
